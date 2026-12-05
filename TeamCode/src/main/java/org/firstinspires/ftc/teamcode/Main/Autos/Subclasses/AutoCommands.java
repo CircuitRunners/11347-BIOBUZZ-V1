@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.Subsystems.Flower;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
+import org.firstinspires.ftc.teamcode.Util.enums.SIDE;
 
 public class AutoCommands {
     Shooter shooter;
@@ -18,17 +19,20 @@ public class AutoCommands {
     Transfer transfer;
 
     public AutoCommands(HardwareMap hardwareMap){
-        flower = new Flower(hardwareMap);
-        transfer = new Transfer(hardwareMap);
-        shooter = new Shooter(hardwareMap, transfer);
+        this.flower = new Flower(hardwareMap);
+        this.transfer = new Transfer(hardwareMap);
+        this.shooter = new Shooter(hardwareMap, this.transfer);
     }
     public Command shoot(){
         return sequential(
                 instant(() -> {
-                    shooter.shoot();
+                    shooter.shoot(SIDE.LEFT);
                 }),
-                waitUntil(shooter.queueClear()),
-                waitMs(500)
+                waitUntil(getShooter().queueClear(SIDE.LEFT)),
+                waitMs(500),
+                instant(() -> {
+                    shooter.shoot(SIDE.RIGHT);
+                })
         );
     }
     public Command flowerDown(){

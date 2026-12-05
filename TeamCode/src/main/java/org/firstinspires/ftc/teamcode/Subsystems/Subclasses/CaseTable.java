@@ -13,10 +13,8 @@ public class CaseTable {
     public CaseTable() {
         cases.put(Arrays.asList(GAMEPIECE.POLLEN, GAMEPIECE.POLLEN),
                 new Object[]{
-                        COMMAND.START,
-                        0.2,
                         COMMAND.POLLEN,
-                        0.3,
+                        1.2,
                         COMMAND.ENGAGE,
                         0.15,
                         COMMAND.DISENGAGE,
@@ -24,91 +22,81 @@ public class CaseTable {
                         COMMAND.CAP,
                         0.25,
                         COMMAND.CAP_2,
-                        0.1,
-                        COMMAND.ENGAGE,
                         0.2,
+                        COMMAND.ENGAGE,
+                        0.4,
                         COMMAND.STOP
                 });
         cases.put(Arrays.asList(GAMEPIECE.NECTAR, GAMEPIECE.NECTAR),
                 new Object[]{
-                        COMMAND.START,
-                        0.2,
                         COMMAND.NECTAR,
-                        0.4,
+                        1.8,
                         COMMAND.ENGAGE,
-                        0.20,
+                        0.2,
                         COMMAND.DISENGAGE,
-                        0.1,
+                        0.15,
                         COMMAND.CAP,
-                        0.2,
+                        0.25,
                         COMMAND.CAP_2,
-                        0.1,
-                        COMMAND.ENGAGE,
                         0.2,
+                        COMMAND.ENGAGE,
+                        0.4,
                         COMMAND.STOP
                 });
         cases.put(Arrays.asList(GAMEPIECE.NECTAR, GAMEPIECE.POLLEN), //DONE
                 new Object[]{
-                        COMMAND.START,
-                        0.2,
                         COMMAND.POLLEN,
-                        0.4,
+                        1.2,
                         COMMAND.ENGAGE,
                         0.2,
                         COMMAND.DISENGAGE,
-                        0.1,
-                        COMMAND.CAP,
-                        0.2,
-                        COMMAND.CAP_2,
                         0.15,
-                        COMMAND.NECTAR,
-                        0.35,
-                        COMMAND.ENGAGE,
+                        COMMAND.CAP,
+                        0.25,
+                        COMMAND.CAP_2,
                         0.2,
+                        COMMAND.NECTAR,
+                        1.0,
+                        COMMAND.ENGAGE,
+                        0.4,
                         COMMAND.STOP
                 });
         cases.put(Arrays.asList(GAMEPIECE.POLLEN, GAMEPIECE.NECTAR), //DONE
                 new Object[]{
-                        COMMAND.START,
-                        0.2,
                         COMMAND.NECTAR,
-                        0.5,
+                        1.8,
                         COMMAND.ENGAGE,
                         0.15,
                         COMMAND.DISENGAGE,
-                        0.1,
+                        0.15,
                         COMMAND.CAP,
-                        0.2,
-                        COMMAND.CAP_2,
-                        0.1,
-                        COMMAND.POLLEN,
                         0.25,
-                        COMMAND.ENGAGE,
+                        COMMAND.CAP_2,
                         0.2,
+                        COMMAND.POLLEN,
+                        0.4,
+                        COMMAND.ENGAGE,
+                        0.4,
                         COMMAND.STOP
                 });
         cases.put(Arrays.asList(GAMEPIECE.NONE, GAMEPIECE.POLLEN),
                 new Object[]{
-                        COMMAND.START,
-                        0.2,
                         COMMAND.POLLEN,
-                        0.3,
+                        1.2,
                         COMMAND.ENGAGE,
                         0.25,
                         COMMAND.DISENGAGE,
-                        0.1,
+                        0.4,
                         COMMAND.STOP
                 });
         cases.put(Arrays.asList(GAMEPIECE.NONE, GAMEPIECE.NECTAR),
                 new Object[]{
-                        COMMAND.START,
-                        0.2,
                         COMMAND.NECTAR,
-                        0.35,
+                        1.8,
                         COMMAND.ENGAGE,
                         0.25,
                         COMMAND.DISENGAGE,
-                        0.1,
+                        0.4,
                         COMMAND.STOP
                 });
     }
@@ -117,8 +105,6 @@ public class CaseTable {
         Object[] order = cases.get(Arrays.asList(input));
         if (order == null) {
             return new Object[]{
-                    COMMAND.START,
-                    0.6,
                     COMMAND.STOP
             };
         }

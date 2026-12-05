@@ -31,11 +31,12 @@ public class ShooterVelocityController {
     private double dActualFilt = 0.0;
     private double iTerm = 0.0;
     private double targetRpm = 0.0;
+    private double bangBangThreshold = 0.0;
 
     public ShooterVelocityController(
             DcMotorEx leader, VoltageSensor vSensor,
             double ticksPerRev, double nominalVolt,
-            double kV, double kS, double Kp, double Ki, double Kd
+            double kV, double kS, double Kp, double Ki, double Kd, double intialBB
     ) {
         this.leader = leader;
         this.vSensor = vSensor;
@@ -46,10 +47,11 @@ public class ShooterVelocityController {
         this.Kp = Kp;
         this.Ki = Ki;
         this.Kd = Kd;
+        this.bangBangThreshold = intialBB;
     }
 
-    public ShooterVelocityController setGains(double kp, double ki, double kd) {
-        this.Kp = kp; this.Ki = ki; this.Kd = kd; return this;
+    public ShooterVelocityController setGains(double kp, double ki, double kd, double kv, double ks) {
+        this.Kp = kp; this.Ki = ki; this.Kd = kd; this.K_S = ks; this.K_V = kv; return this;
     }
     public ShooterVelocityController setIZone(double rpm) { this.iZoneRpm = rpm; return this; }
     public ShooterVelocityController setIMax(double iMax) { this.iMaxAbs = iMax; return this; }
@@ -66,8 +68,10 @@ public class ShooterVelocityController {
     }
 
     public void setTargetRpm(double rpm) { targetRpm = Math.max(0.0, rpm); }
+    public void setBangBangThreshold(double threshold) { bangBangThreshold = threshold; }
 
     public double update() {
+
         if (targetRpm <= 0) {
             iTerm = 0;
             dActualFilt = 0;
@@ -83,38 +87,45 @@ public class ShooterVelocityController {
         double ticksPerSec = leader.getVelocity();
         double actualRpm = ticksPerSec * 60.0 / ticksPerRev;
 
-        double vBatt = (vSensor != null) ? vSensor.getVoltage() : nominalVolt;
-        double ff = (targetRpm > 0)
-                ? (K_V * targetRpm + K_S) * (nominalVolt / Math.max(1e-6, vBatt))
-                : 0.0;
+        if (actualRpm < bangBangThreshold*targetRpm) {
+            leader.setPower(1);
+            return 0;
+        }else {
 
-        double err = targetRpm - actualRpm;
-        double pTerm = Kp * err;
+            double vBatt = (vSensor != null) ? vSensor.getVoltage() : nominalVolt;
+            double ff = (targetRpm > 0)
+                    ? (K_V * targetRpm + K_S) * (nominalVolt / Math.max(1e-6, vBatt))
+                    : 0.0;
 
-        double dActual = (actualRpm - lastActualRpm) / dt;
-        lastActualRpm = actualRpm;
+            double err = targetRpm - actualRpm;
+            double pTerm = Kp * err;
 
-        double RC = 1.0 / (2.0 * Math.PI * Math.max(0.1, dCutHz));
-        double alpha = dt / (RC + dt);
-        dActualFilt += alpha * (dActual - dActualFilt);
-        double dTerm = -Kd * dActualFilt; // D on measurement
+            double dActual = (actualRpm - lastActualRpm) / dt;
+            lastActualRpm = actualRpm;
 
-        double unconstrained = ff + pTerm + iTerm + dTerm;
-        boolean satHi = unconstrained > (1.0 - satMargin);
-        boolean satLo = unconstrained < (0.0 + satMargin);
-        boolean allowI = (targetRpm > 0) && Math.abs(err) < iZoneRpm && !satHi && !satLo;
+            double RC = 1.0 / (2.0 * Math.PI * Math.max(0.1, dCutHz));
+            double alpha = dt / (RC + dt);
+            dActualFilt += alpha * (dActual - dActualFilt);
+            double dTerm = -Kd * dActualFilt; // D on measurement
 
-        if (allowI) {
-            iTerm += Ki * err * dt;
-            iTerm = clamp(iTerm, -iMaxAbs, iMaxAbs);
-        } else {
-            iTerm *= Math.max(0.0, 1.0 - leakPerSec * dt);
+            double unconstrained = ff + pTerm + iTerm + dTerm;
+            boolean satHi = unconstrained > (1.0 - satMargin);
+            boolean satLo = unconstrained < (0.0 + satMargin);
+            boolean allowI = (targetRpm > 0) && Math.abs(err) < iZoneRpm && !satHi && !satLo;
+
+            if (allowI) {
+                iTerm += Ki * err * dt;
+                iTerm = clamp(iTerm, -iMaxAbs, iMaxAbs);
+            } else {
+                iTerm *= Math.max(0.0, 1.0 - leakPerSec * dt);
+            }
+
+            double power = clamp(ff + pTerm + iTerm + dTerm, 0.0, 1.0);
+            leader.setPower(power);
+
+            return power;
+
         }
-
-        double power = clamp(ff + pTerm + iTerm + dTerm, 0.0, 1.0);
-        leader.setPower(power);
-
-        return power;
     }
 
     public void stop() { leader.setPower(0); }

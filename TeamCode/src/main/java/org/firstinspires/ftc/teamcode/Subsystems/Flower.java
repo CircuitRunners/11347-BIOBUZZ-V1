@@ -10,8 +10,8 @@ import org.firstinspires.ftc.teamcode.Main.hardwareMappings;
 public class Flower{
     private Servo servoFlower;
     private boolean flowerDown;
-    public static double flowerDownPos = 0.0;
-    public static double flowerUpPos = 0.0;
+    public static double flowerDownPos = 0.02;
+    public static double flowerUpPos = 0.6;
     public Flower(HardwareMap hardwareMap) {
         servoFlower = hardwareMap.get(Servo.class, hardwareMappings.flowerServo);
         flowerDown = false;

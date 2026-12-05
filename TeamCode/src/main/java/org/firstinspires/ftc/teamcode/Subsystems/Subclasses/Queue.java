@@ -16,7 +16,6 @@ public class Queue {
     Shooter shooter;
     Transfer transfer;
     CaseTable caseTable;
-    double totalDelay = 0.0;
     public Queue(Shooter shooter, Transfer transfer) {
         this.shooter = shooter;
         this.transfer = transfer;
@@ -48,20 +47,21 @@ public class Queue {
         }
     }
 
-    public void generateQueue(GAMEPIECE[] colorValues) {
-        parseOrder(calculateOrder(colorValues));
+    public void generateQueue(GAMEPIECE[] colorValues, SIDE side) {
+        parseOrder(calculateOrder(colorValues), side);
     }
 
-    public void parseOrder(Object[][] orders) {
-        for (int i = 0; i < orders.length; i++) {
-            if (orders[i] == null) continue;
-            Double delay = 0.0;
-            for (Object o : orders[i]) {
-                if (o instanceof COMMAND) {
-                    queue.add(new QueueCommand(delay, (COMMAND) o, i == 0 ? SIDE.LEFT : SIDE.RIGHT));
-                }else{
-                    delay += (Double) o;
-                }
+    public void add(QueueCommand command){
+        queue.add(command);
+    }
+
+    public void parseOrder(Object[][] orders, SIDE side) {
+        Double delay = 0.0;
+        for (Object o : side.equals(SIDE.LEFT) ? orders[0] : orders[1]) {
+            if (o instanceof COMMAND) {
+                queue.add(new QueueCommand(delay, (COMMAND) o, side));
+            }else{
+                delay += (Double) o;
             }
         }
     }
@@ -110,12 +110,27 @@ public class Queue {
                 transfer.transferStop();
                 transfer.blockerState(side, false);
                 break;
-
+            case SPIT:
+                transfer.setTransferPower(-1);
+                shooter.setCompressionSpit(side);
+                shooter.setAnyTargetRPM(side, 3100);
+                break;
+            case SPIT_END:
+                shooter.setTargetRPMDefault(side);
+                break;
         }
     }
 
     public BooleanSupplier isEmpty(){
         return () -> queue.isEmpty();
+    }
+    public BooleanSupplier isEmpty(SIDE side){
+        for(QueueCommand i : queue){
+            if(i.side.equals(side)){
+                return () -> false;
+            }
+        }
+        return () -> true;
     }
 
 }

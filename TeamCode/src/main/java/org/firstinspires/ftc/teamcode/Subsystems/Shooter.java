@@ -9,7 +9,9 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.Main.hardwareMappings;
 import org.firstinspires.ftc.teamcode.Subsystems.Subclasses.Queue;
+import org.firstinspires.ftc.teamcode.Subsystems.Subclasses.QueueCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Subclasses.ShooterVelocityController;
+import org.firstinspires.ftc.teamcode.Util.enums.COMMAND;
 import org.firstinspires.ftc.teamcode.Util.enums.GAMEPIECE;
 import org.firstinspires.ftc.teamcode.Util.enums.SIDE;
 
@@ -29,21 +31,23 @@ public class Shooter {
 
     private Transfer transfer;
     private Queue queue;
-    public static double lkp = 0.5;
-    public static double lki = 0.0;
-    public static double lkd = 0.001;
-
+    public static double lkp = 0.01;
+    public static double lki = 7.0E-4;
+    public static double lkd = 2.0E-4;
+    public static double lkv = 1.85E-04;
+    public static double lks = 0.1580;
     public static double rkp = 0.5;
     public static double rki = 0.0;
     public static double rkd = 0.001;
 
-    public static double pollenCompression = 0.79 ;
-    public static double nectarCompression = 0.5;
+    public static double pollenCompression = 0.85 ;
+    public static double nectarCompression = 0.55;
+    public static double spitCompression = 0.5;
 
-    public static double pollenRPM = 2350.0;
-    public static double nectarRPM = 2900.0;
+    public static double pollenRPM = 2400.0;
+    public static double nectarRPM = 2400.0;
     public static double primedRPM = 1800.0;
-    public static double defaultRPM = 700.0;
+    public static double defaultRPM = 1800.0;
     private static final double GEAR_RATIO = 1.5;
     private double leftRPM;
     private double rightRPM;
@@ -55,11 +59,11 @@ public class Shooter {
         voltageSensor = hardwareMap.voltageSensor.iterator().hasNext()
                 ? hardwareMap.voltageSensor.iterator().next() : null;
 
-        leftShooter = new ShooterVelocityController(leftShooterMotor, voltageSensor, 28, 12.6, 1.85e-04, 0.1580, lkp, lki, lkd);
-        rightShooter = new ShooterVelocityController(rightShooterMotor, voltageSensor, 28, 12.6, 1.85e-04, 0.1580, rkp, rki, rkd);
+        leftShooter = new ShooterVelocityController(leftShooterMotor, voltageSensor, 28, 12.6, lkv, lks, lkp, lki, lkd, 0.8);
+        rightShooter = new ShooterVelocityController(rightShooterMotor, voltageSensor, 28, 12.6, 1.85e-04, 0.1580, rkp, rki, rkd, 0.8);
 
-        leftShooter.setGains(lkp, lki, lkd);
-        rightShooter.setGains(rkp, rki, rkd);
+        leftShooter.setGains(lkp, lki, lkd, lkv, lks);
+        rightShooter.setGains(rkp, rki, rkd, 1.85e-04, 0.1580);
 
         leftShooter.start();
         rightShooter.start();
@@ -81,13 +85,26 @@ public class Shooter {
         return queue.isEmpty();
     }
 
-    public void shoot(){
-        queue.generateQueue(transfer.determineShootOrder());
+    public BooleanSupplier queueClear(SIDE side){
+        return queue.isEmpty(side);
+    }
+
+    public void shoot(SIDE side){
+        queue.generateQueue(transfer.determineShootOrder(), side);
     }
 
     public void setCompression(SIDE side, GAMEPIECE gamepiece){
         Servo target = side.equals(SIDE.LEFT) ? leftCompression : rightCompression;
         target.setPosition(gamepiece.equals(GAMEPIECE.NECTAR) ? nectarCompression : pollenCompression);
+    }
+
+    public void setCompression(SIDE side, double compression){
+        Servo target = side.equals(SIDE.LEFT) ? leftCompression : rightCompression;
+        target.setPosition(compression);
+    }
+    public void setCompressionSpit(SIDE side){
+        Servo target = side.equals(SIDE.LEFT) ? leftCompression : rightCompression;
+        target.setPosition(spitCompression);
     }
     public void setTargetRPM(SIDE side, GAMEPIECE gamepiece) {
         ShooterVelocityController target = side.equals(SIDE.LEFT) ? leftShooter : rightShooter;
@@ -109,6 +126,10 @@ public class Shooter {
         else {
             rightRPM = primedRPM;
         }
+    }
+    public void setBangBangThreshold(SIDE side, double threshold) {
+        ShooterVelocityController target = side.equals(SIDE.LEFT) ? leftShooter : rightShooter;
+        target.setBangBangThreshold(threshold);
     }
     public void setTargetRPMDefault(SIDE side) {
         ShooterVelocityController target = side.equals(SIDE.LEFT) ? leftShooter : rightShooter;
@@ -140,17 +161,29 @@ public class Shooter {
     }
 
     public void setShooterGains(SIDE side) {
-        leftShooter.setGains(lkp, lki, lkd);
+        leftShooter.setGains(lkp, lki, lkd, lks, lkv);
         if (side.equals(SIDE.LEFT)) {
-            leftShooter.setGains(lkp, lki, lkd);
+            leftShooter.setGains(lkp, lki, lkd, lks, lkv);
         }
         else {
-            rightShooter.setGains(rkp, rki, rkd);
+            rightShooter.setGains(lkp, lki, lkd, lks, lkv);
         }
     }
 
     public String telemetry(){
         return queue.telemetry();
+    }
+
+    public void spit(){
+        queue.add(new QueueCommand(0.1, COMMAND.SPIT, SIDE.LEFT));
+        queue.add(new QueueCommand(0.1, COMMAND.SPIT, SIDE.RIGHT));
+        queue.add(new QueueCommand(0.8, COMMAND.ENGAGE, SIDE.LEFT));
+        queue.add(new QueueCommand(0.8, COMMAND.ENGAGE, SIDE.RIGHT));
+
+        queue.add(new QueueCommand(1.7, COMMAND.DISENGAGE, SIDE.LEFT));
+        queue.add(new QueueCommand(1.7, COMMAND.DISENGAGE, SIDE.RIGHT));
+        queue.add(new QueueCommand(1.7, COMMAND.SPIT_END, SIDE.LEFT));
+        queue.add(new QueueCommand(1.7, COMMAND.SPIT_END, SIDE.RIGHT));
     }
 
 }

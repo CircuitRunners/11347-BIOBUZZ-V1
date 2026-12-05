@@ -64,18 +64,25 @@ public class MainTeleOp extends LinearOpMode {
             for (LynxModule hub : hubs) {hub.clearBulkCache();}
 
             if(shooter.queueClear().getAsBoolean()){
-                if(gamepad1.triangleWasPressed()){flower.flowerToggle();}
-
                 if(gamepad1.left_trigger > 0.2){transfer.transferIntakeOn();}
                 else if (gamepad1.right_trigger > 0.2) {transfer.transferIntakeSpit();}
                 else {transfer.transferStop();}
 
                 if (gamepad1.crossWasPressed()){flower.flowerToggle();}
 
-                if(gamepad1.leftBumperWasPressed()){shooter.shoot();}
+                if(gamepad1.rightBumperWasPressed()){shooter.shoot(SIDE.LEFT);}
+                if(gamepad1.leftBumperWasPressed()){shooter.shoot(SIDE.RIGHT);}
+
+                if(gamepad1.dpadDownWasPressed()){
+                    shooter.spit();
+                }
             }
 
-            if(gamepad1.dpadDownWasPressed()){
+            if(gamepad1.squareWasPressed()){
+                follower.setHeading(0.0);
+            }
+
+            if(gamepad2.dpadDownWasPressed()){
                 latestRead = transfer.determineShootOrder();
             }
 
@@ -85,17 +92,16 @@ public class MainTeleOp extends LinearOpMode {
             transfer.tick();
             follower.update();
 
-            telemetryM.addLine("---------------------");
-            telemetryM.addData("Left Target RPM", shooter.getTargetRPM(SIDE.LEFT));
-            telemetryM.addData("Left Current RPM", shooter.getCurrentRPM(SIDE.LEFT));
-            telemetryM.addLine("---------------------");
-            telemetryM.addData("Right Target RPM", shooter.getTargetRPM(SIDE.RIGHT));
-            telemetryM.addData("Right Current RPM", shooter.getCurrentRPM(SIDE.RIGHT));
-            telemetryM.addLine("---------------------");
+
+            telemetryM.addData("Shooter Left RPM", shooter.getCurrentRPM(SIDE.LEFT));
+            telemetryM.addData("Shooter Left Target", shooter.getTargetRPM(SIDE.LEFT));
+            telemetryM.addData("Shooter Right RPM", shooter.getCurrentRPM(SIDE.RIGHT));
+            telemetryM.addData("Shooter Right Target", shooter.getTargetRPM(SIDE.RIGHT));
+            telemetryM.addData("Color Sensor", Arrays.toString(latestRead));
+            telemetryM.addLine("------------------------------");
             telemetryM.addData("Loop Time", System.currentTimeMillis() - lastTime + " ms");
             telemetryM.addData("System Time", System.currentTimeMillis());
             telemetryM.addData("Queue", shooter.telemetry());
-            telemetryM.addData("Color Sensor", Arrays.toString(latestRead));
             lastTime = System.currentTimeMillis();
             telemetryM.update(telemetry);
 

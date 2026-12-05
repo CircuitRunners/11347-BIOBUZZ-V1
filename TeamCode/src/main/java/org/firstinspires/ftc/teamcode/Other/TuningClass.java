@@ -48,6 +48,8 @@ public class TuningClass extends LinearOpMode {
 
             transfer.determineShootOrder();
 
+            telemetryM.setUpdateInterval(5);
+
             telemetryM.addLine("---------------------");
             telemetryM.addLine("---------------------");
             telemetryM.addData("Left Target RPM", shooter.getTargetRPM(SIDE.LEFT));
