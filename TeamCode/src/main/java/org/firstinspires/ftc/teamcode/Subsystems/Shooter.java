@@ -84,7 +84,6 @@ public class Shooter {
     public BooleanSupplier queueClear(){
         return queue.isEmpty();
     }
-
     public BooleanSupplier queueClear(SIDE side){
         return queue.isEmpty(side);
     }

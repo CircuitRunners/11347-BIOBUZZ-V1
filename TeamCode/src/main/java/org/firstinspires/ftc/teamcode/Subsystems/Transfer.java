@@ -33,7 +33,7 @@ public class Transfer {
     public static double blockerOpen = 0.32 ;
 
     public static double intakeSpeed = 1.0;
-    public static double transferSpeed = 1.0;
+    public static double transferSpeed = 0.7;
     public static double spitSpeed = -0.5;
 
     private boolean leftState = false;

@@ -22,9 +22,7 @@ import java.util.Timer;
 
 public class TuningClassLF extends LinearOpMode {
     public static double RPM1 = 0;
-    public static double RPM2 = 0;
 
-    public double tick = 0;
     @IgnoreConfigurable
     static TelemetryManager telemetryM;
 
@@ -39,28 +37,16 @@ public class TuningClassLF extends LinearOpMode {
         waitForStart();
 
         while(opModeIsActive()){
-            tick ++;
-
-            if(tick > 700){
-                tick = 0;
-                if(shooter.getTargetRPM() == RPM1){
-                    shooter.setAnyTargetRPM(RPM2);
-                }else{
-                    shooter.setAnyTargetRPM(RPM1);
-                }
-            }
-            if (gamepad1.left_bumper){transfer.transferStop();}
-            if(gamepad1.right_bumper){transfer.transferTransferOn();}
+            shooter.setAnyTargetRPM(RPM1);
 
             shooter.setShooterGains();
-
-            shooter.setCompression(SIDE.LEFT, GAMEPIECE.POLLEN);
-            shooter.setCompression(SIDE.RIGHT, GAMEPIECE.NECTAR);
             shooter.tick();
 
             telemetryM.setUpdateInterval(5);
 
             telemetryM.addLine("---------------------");
+            telemetryM.addData("ff:", shooter.getff());
+            telemetryM.addData("vBatt:", shooter.getBatt());
             telemetryM.addData("Shooter Target RPM", shooter.getTargetRPM());
             telemetryM.addData("Shooter Current RPM", shooter.getCurrentRPM());;
             telemetryM.update(telemetry);

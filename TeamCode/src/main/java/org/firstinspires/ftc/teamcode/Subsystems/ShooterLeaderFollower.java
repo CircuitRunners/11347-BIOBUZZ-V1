@@ -37,7 +37,7 @@ public class ShooterLeaderFollower {
     public static double kv = 0.21;
     public static double ks = 0.000187;
 
-    public static double pollenCompression = 0.85 ;
+    public static double pollenCompression = 0.80 ;
     public static double nectarCompression = 0.55;
     public static double spitCompression = 0.5;
 
@@ -57,7 +57,7 @@ public class ShooterLeaderFollower {
         voltageSensor = hardwareMap.voltageSensor.iterator().hasNext()
                 ? hardwareMap.voltageSensor.iterator().next() : null;
 
-        shooter = new ShooterVelocityControllerLF(leftShooterMotor, rightShooterMotor, voltageSensor, 28, 12.6, 1.85e-04, 0.1580, kp, ki, kd, 0.8);
+        shooter = new ShooterVelocityControllerLF(leftShooterMotor, rightShooterMotor, voltageSensor, 42, 12.0, 1.85e-04, 0.1580, kp, ki, kd, 0.8);
 
         shooter.setGains(kp, ki, kd, kv, ks);
 
@@ -122,11 +122,12 @@ public class ShooterLeaderFollower {
     public double getTargetRPM() {
         return RPM;
     }
-
+    public double getBatt(){return shooter.getBatt();};
+    public double getff(){return shooter.getFf();};
+    public double getCurrentPos(){return shooter.getCurrentPos();};
     public void setShooterGains() {
         shooter.setGains(kp, ki, kd, ks, kv);
     }
-
     public String telemetry(){
         return queue.telemetry();
     }
